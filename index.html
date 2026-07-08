@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home - TaskGuard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <span class="brand">TaskGuard</span>
+        <div class="nav-links">
+            <a href="index.html" class="active">Home</a>
+            <a href="initiatives.html">Project Initiatives</a>
+            <a href="milestones.html">Project Milestones</a>
+            <a href="tasks.html">Project Tasks</a>
+            <a href="accounts.html">System Accounts</a>
+        </div>
+        <div class="user-info">
+            Welcome <span id="user-name">User</span>
+            <button class="btn-logout" onclick="logout()">Logout</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="page-header">
+            <h1>Dashboard</h1>
+        </div>
+
+        <!-- Metrics -->
+        <div class="metrics">
+            <div class="metric-card">
+                <h3>Total Initiatives</h3>
+                <div id="m-init" class="value">0</div>
+            </div>
+            <div class="metric-card">
+                <h3>Total Tasks</h3>
+                <div id="m-tasks" class="value">0</div>
+            </div>
+            <div class="metric-card">
+                <h3>Allocated Budget</h3>
+                <div id="m-budget" class="value">$0</div>
+            </div>
+            <div class="metric-card">
+                <h3>Budget Consumed</h3>
+                <div id="m-consumed" class="value">$0</div>
+            </div>
+        </div>
+
+        <!-- Recent Initiatives Table -->
+        <div class="card">
+            <h2 style="margin-bottom:16px;">Recent Initiatives</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Code</th><th>Title</th><th>Status</th><th>Start Date</th><th>End Date</th>
+                    </tr>
+                </thead>
+                <tbody id="init-table">
+                    <tr><td colspan="5" class="text-center">Loading...</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Recent Tasks Table -->
+        <div class="card">
+            <h2 style="margin-bottom:16px;">Recent Tasks</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Code</th><th>Title</th><th>Priority</th><th>Status</th><th>Due Date</th>
+                    </tr>
+                </thead>
+                <tbody id="task-table">
+                    <tr><td colspan="5" class="text-center">Loading...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        const API = "https://backend-gx2q.onrender.com";
+        const token = localStorage.getItem("token");
+        const user = JSON.parse(localStorage.getItem("user") || "null");
+
+        if (!token || !user) { window.location.href = "login.html"; }
+        document.getElementById("user-name").textContent = user.username + " (" + user.role.replace("_"," ") + ")";
+
+        // Hide unauthorized navbar links
+        if (user.role === "TEAM_CONTRIBUTOR") {
+            document.querySelectorAll(".nav-links a").forEach(l => {
+                if (l.getAttribute("href") === "accounts.html") {
+                    l.style.display = "none";
+                }
+            });
+        }
+
+        function logout() { localStorage.clear(); window.location.href = "login.html"; }
+
+        async function api(url) {
+            const res = await fetch(API + url, {
+                headers: { "Authorization": "Bearer " + token, "Content-Type": "application/json" }
+            });
+            if (res.status === 403) { logout(); return []; }
+            return await res.json();
+        }
+
+        function currency(n) { return "$" + (n || 0).toLocaleString(); }
+
+        function priorityTag(p) {
+            const colors = { HIGH: "tag-red", MEDIUM: "tag-yellow", LOW: "tag-blue", CRITICAL: "tag-purple" };
+            return '<span class="tag ' + (colors[p] || "tag-gray") + '">' + p + '</span>';
+        }
+
+        function statusTag(s) {
+            const colors = { ACTIVE: "tag-green", COMPLETED: "tag-green", PENDING: "tag-yellow", IN_PROGRESS: "tag-blue", ON_HOLD: "tag-gray" };
+            return '<span class="tag ' + (colors[s] || "tag-gray") + '">' + s + '</span>';
+        }
+
+        async function load() {
+            const initiatives = await api("/api/v1/initiatives") || [];
+            const isContributor = user.role === "TEAM_CONTRIBUTOR";
+            const tasks = await api(isContributor ? "/api/v1/tasks/my-tasks" : "/api/v1/tasks") || [];
+
+            document.getElementById("m-init").textContent = initiatives.length;
+            document.getElementById("m-tasks").textContent = tasks.length;
+
+            const totalBudget = initiatives.reduce((s, i) => s + (i.budgetAllocated || 0), 0);
+            const consumed = initiatives.reduce((s, i) => s + (i.budgetConsumed || 0), 0);
+            document.getElementById("m-budget").textContent = currency(totalBudget);
+            document.getElementById("m-consumed").textContent = currency(consumed);
+
+            // Initiatives table
+            const it = document.getElementById("init-table");
+            if (initiatives.length === 0) {
+                it.innerHTML = '<tr><td colspan="5" class="text-center text-muted">No initiatives found.</td></tr>';
+            } else {
+                it.innerHTML = initiatives.slice(0, 5).map(i => `
+                    <tr>
+                        <td><strong>${i.projectCode}</strong></td>
+                        <td>${i.title}</td>
+                        <td>${statusTag(i.status)}</td>
+                        <td>${i.startDate || "N/A"}</td>
+                        <td>${i.targetEndDate ? i.targetEndDate.split("T")[0] : "N/A"}</td>
+                    </tr>
+                `).join("");
+            }
+
+            // Tasks table
+            const tt = document.getElementById("task-table");
+            if (tasks.length === 0) {
+                const emptyMsg = isContributor ? "No tasks assigned" : "No tasks found.";
+                tt.innerHTML = '<tr><td colspan="5" class="text-center text-muted">' + emptyMsg + '</td></tr>';
+            } else {
+                tt.innerHTML = tasks.slice(0, 5).map(t => `
+                    <tr>
+                        <td><strong>${t.taskCode}</strong></td>
+                        <td>${t.title}</td>
+                        <td>${priorityTag(t.priority)}</td>
+                        <td>${statusTag(t.status)}</td>
+                        <td>${t.dueDate || "N/A"}</td>
+                    </tr>
+                `).join("");
+            }
+        }
+
+        load();
+    </script>
+</body>
+</html>

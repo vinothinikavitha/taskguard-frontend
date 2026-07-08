@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Milestones - TaskGuard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <span class="brand">TaskGuard</span>
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="initiatives.html">Project Initiatives</a>
+            <a href="milestones.html" class="active">Project Milestones</a>
+            <a href="tasks.html">Project Tasks</a>
+            <a href="accounts.html">System Accounts</a>
+        </div>
+        <div class="user-info">
+            Welcome <span id="user-name">User</span>
+            <button class="btn-logout" onclick="logout()">Logout</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="page-header">
+            <h1>Project Milestones</h1>
+            <button id="btn-add-milestone" class="btn btn-primary" onclick="openModal()" style="display:none;">+ Add Milestone</button>
+        </div>
+
+        <!-- Select Initiative to view milestones -->
+        <div class="filter-bar">
+            <div class="form-group">
+                <label>Select Initiative</label>
+                <select id="init-select" onchange="loadMilestones()">
+                    <option value="">-- Choose Initiative --</option>
+                </select>
+            </div>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th><th>Title</th><th>Target Date</th><th>Allocated Hours</th><th>Status</th><th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="table-body">
+                <tr><td colspan="6" class="text-center text-muted">Select an initiative to view milestones.</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Add Modal -->
+    <div id="modal" class="modal-backdrop">
+        <div class="modal">
+            <h2>Add Milestone</h2>
+            <form id="mile-form">
+                <div class="form-group">
+                    <label>Initiative</label>
+                    <select id="f-init" required>
+                        <option value="">-- Choose --</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Milestone Title</label>
+                    <input type="text" id="f-title" placeholder="e.g. Backend API Complete" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Target Date</label>
+                        <input type="date" id="f-date" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Allocated Hours</label>
+                        <input type="number" id="f-hours" placeholder="e.g. 40" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Status</label>
+                    <select id="f-status">
+                        <option value="IN_PROGRESS">In Progress</option>
+                        <option value="COMPLETED">Completed</option>
+                        <option value="PENDING">Pending</option>
+                    </select>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn" style="background:#94a3b8;color:#fff" onclick="closeModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const API = "https://backend-gx2q.onrender.com";
+        const token = localStorage.getItem("token");
+        const user = JSON.parse(localStorage.getItem("user") || "null");
+        if (!token || !user) { window.location.href = "login.html"; }
+        document.getElementById("user-name").textContent = user.username + " (" + user.role.replace("_"," ") + ")";
+
+        // Hide unauthorized navbar links
+        if (user.role === "TEAM_CONTRIBUTOR") {
+            document.querySelectorAll(".nav-links a").forEach(l => {
+                if (l.getAttribute("href") === "accounts.html") {
+                    l.style.display = "none";
+                }
+            });
+        }
+
+        // Only PROJECT_DIRECTOR and PROJECT_MANAGER can manage milestones
+        const isManagerOrDirector = user.role === "PROJECT_DIRECTOR" || user.role === "PROJECT_MANAGER";
+        if (isManagerOrDirector) {
+            document.getElementById("btn-add-milestone").style.display = "inline-block";
+        }
+
+        function logout() { localStorage.clear(); window.location.href = "login.html"; }
+
+        async function apiCall(url, options = {}) {
+            options.headers = { "Content-Type": "application/json", "Authorization": "Bearer " + token, ...options.headers };
+            const res = await fetch(API + url, options);
+            if (res.status === 403) { logout(); return null; }
+            if (res.status === 204) return null;
+            const ct = res.headers.get("content-type");
+            if (ct && ct.includes("json")) return await res.json();
+            return await res.text();
+        }
+
+        function statusTag(s) {
+            const c = { IN_PROGRESS: "tag-blue", COMPLETED: "tag-green", PENDING: "tag-yellow" };
+            return '<span class="tag ' + (c[s] || "tag-gray") + '">' + s + '</span>';
+        }
+
+        // Load initiatives for the filter and modal dropdowns
+        async function loadInitiatives() {
+            const list = await apiCall("/api/v1/initiatives") || [];
+            const sel1 = document.getElementById("init-select");
+            const sel2 = document.getElementById("f-init");
+            const opts = list.map(i => '<option value="' + i.id + '">' + i.projectCode + ' - ' + i.title + '</option>').join("");
+            sel1.innerHTML = '<option value="">-- Choose Initiative --</option>' + opts;
+            sel2.innerHTML = '<option value="">-- Choose --</option>' + opts;
+        }
+
+        async function loadMilestones() {
+            const initId = document.getElementById("init-select").value;
+            const tb = document.getElementById("table-body");
+            if (!initId) {
+                tb.innerHTML = '<tr><td colspan="6" class="text-center text-muted">Select an initiative above.</td></tr>';
+                return;
+            }
+            const list = await apiCall("/api/v1/milestones/initiative/" + initId) || [];
+            if (list.length === 0) {
+                tb.innerHTML = '<tr><td colspan="6" class="text-center text-muted">No milestones found.</td></tr>';
+                return;
+            }
+            tb.innerHTML = list.map(m => {
+                const actionsHtml = isManagerOrDirector ?
+                    `<button class="btn btn-danger" onclick="deleteMile(${m.id})">Delete</button>` :
+                    `<span class="text-muted">—</span>`;
+                    
+                return `
+                    <tr>
+                        <td>${m.id}</td>
+                        <td><strong>${m.title}</strong></td>
+                        <td>${m.targetDate}</td>
+                        <td>${m.allocatedhrs} hrs</td>
+                        <td>${statusTag(m.status)}</td>
+                        <td>${actionsHtml}</td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        async function deleteMile(id) {
+            if (!confirm("Delete this milestone?")) return;
+            await apiCall("/api/v1/milestones/" + id, { method: "DELETE" });
+            loadMilestones();
+        }
+
+        function openModal() { document.getElementById("mile-form").reset(); document.getElementById("modal").classList.add("show"); }
+        function closeModal() { document.getElementById("modal").classList.remove("show"); }
+
+        document.getElementById("mile-form").addEventListener("submit", async function(e) {
+            e.preventDefault();
+            const payload = {
+                initiativeId: parseInt(document.getElementById("f-init").value),
+                title: document.getElementById("f-title").value,
+                targetDate: document.getElementById("f-date").value,
+                allocatedhrs: parseInt(document.getElementById("f-hours").value),
+                status: document.getElementById("f-status").value
+            };
+            await apiCall("/api/v1/milestones", { method: "POST", body: JSON.stringify(payload) });
+            closeModal();
+            // Auto-select the initiative and reload
+            document.getElementById("init-select").value = payload.initiativeId;
+            loadMilestones();
+        });
+
+        loadInitiatives();
+    </script>
+</body>
+</html>

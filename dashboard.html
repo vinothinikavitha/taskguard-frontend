@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Dashboard - Taskguard</title>
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: #334155;
+            --error: #ef4444;
+            --success: #22c55e;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Top Navbar */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-section i {
+            font-size: 2.2rem;
+            color: var(--primary);
+        }
+
+        .logo-section h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .user-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-info {
+            text-align: right;
+        }
+
+        .user-name {
+            font-weight: 600;
+            display: block;
+        }
+
+        .user-role {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .btn-logout {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid var(--error);
+            color: #fca5a5;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .btn-logout:hover {
+            background: var(--error);
+            color: #fff;
+        }
+
+        /* Content Grid */
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .section-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 25px;
+        }
+
+        .section-card h2 {
+            font-size: 1.25rem;
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-card h2 i {
+            color: var(--primary);
+        }
+
+        /* List Items */
+        .list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .item {
+            background: #0f172a;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: transform 0.2s;
+        }
+
+        .item:hover {
+            transform: translateY(-2px);
+            border-color: var(--primary);
+        }
+
+        .item-details h4 {
+            font-size: 1rem;
+            margin-bottom: 4px;
+        }
+
+        .item-details p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .status-tag {
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 4px;
+            text-transform: uppercase;
+        }
+
+        .status-tag.active, .status-tag.completed {
+            background: rgba(34, 197, 94, 0.15);
+            color: var(--success);
+            border: 1px solid var(--success);
+        }
+
+        .status-tag.pending, .status-tag.in_progress {
+            background: rgba(99, 102, 241, 0.15);
+            color: var(--primary);
+            border: 1px solid var(--primary);
+        }
+
+        .empty {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 30px;
+            font-size: 0.9rem;
+        }
+
+        .error-banner {
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid var(--error);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            color: #fca5a5;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Error Banner -->
+        <div id="error-banner" class="error-banner"></div>
+
+        <!-- Top Header -->
+        <header>
+            <div class="logo-section">
+                <i class="bx bx-shield-quarter"></i>
+                <h1>Taskguard</h1>
+            </div>
+            
+            <div class="user-section">
+                <div class="user-info">
+                    <span id="display-name" class="user-name">Loading...</span>
+                    <span id="display-role" class="user-role">...</span>
+                </div>
+                <button onclick="logout()" class="btn-logout">
+                    <i class="bx bx-log-out"></i> Logout
+                </button>
+            </div>
+        </header>
+
+        <!-- main Grid -->
+        <main class="grid">
+            
+            <!-- Initiatives Column -->
+            <section class="section-card">
+                <h2><i class="bx bx-folder"></i> Initiatives</h2>
+                <div id="initiatives-list" class="list">
+                    <div class="empty"><i class="bx bx-loader-alt bx-spin"></i> Loading...</div>
+                </div>
+            </section>
+
+            <!-- Tasks Column -->
+            <section class="section-card">
+                <h2><i class="bx bx-task"></i> Assigned Tasks</h2>
+                <div id="tasks-list" class="list">
+                    <div class="empty"><i class="bx bx-loader-alt bx-spin"></i> Loading...</div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        const API_BASE = "https://backend-gx2q.onrender.com";
+        
+        // 1. Session check: Ensure user is logged in
+        const token = localStorage.getItem("token");
+        const userJson = localStorage.getItem("user");
+
+        if (!token || !userJson) {
+            // Redirect to login if not logged in
+            window.location.href = "login.html";
+        }
+
+        const user = JSON.parse(userJson);
+
+        // 2. Display User Details in UI
+        document.getElementById("display-name").textContent = user.username || user.email;
+        document.getElementById("display-role").textContent = user.role.replace("_", " ");
+
+        // 3. Fetch Data Helper (injects the Bearer Token in Headers)
+        async function fetchFromApi(endpoint) {
+            const response = await fetch(`${API_BASE}${endpoint}`, {
+                method: "GET",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${token}` // Attach JWT security token
+                }
+            });
+
+            if (response.status === 403) {
+                // Token might be expired or invalid, log out
+                logout();
+                throw new Error("Session expired. Please log in again.");
+            }
+
+            if (!response.ok) {
+                throw new Error("Failed to fetch data from API");
+            }
+
+            return await response.json();
+        }
+
+        // 4. Load initiatives lists
+        async function loadInitiatives() {
+            const container = document.getElementById("initiatives-list");
+            try {
+                const list = await fetchFromApi("/api/v1/initiatives");
+                
+                if (list.length === 0) {
+                    container.innerHTML = `<div class="empty">No initiatives found.</div>`;
+                    return;
+                }
+
+                container.innerHTML = list.map(item => `
+                    <div class="item">
+                        <div class="item-details">
+                            <h4>${item.projectCode} - ${item.title}</h4>
+                            <p>${item.description || "No description provided."}</p>
+                        </div>
+                        <span class="status-tag ${item.status.toLowerCase()}">${item.status}</span>
+                    </div>
+                `).join("");
+
+            } catch (error) {
+                container.innerHTML = `<div class="empty" style="color: var(--error);">Error loading initiatives.</div>`;
+                showError(error.message);
+            }
+        }
+
+        // 5. Load tasks list
+        async function loadTasks() {
+            const container = document.getElementById("tasks-list");
+            try {
+                const isContributor = user.role === "TEAM_CONTRIBUTOR";
+                const list = await fetchFromApi(isContributor ? "/api/v1/tasks/my-tasks" : "/api/v1/tasks");
+
+                if (list.length === 0) {
+                    const emptyMsg = isContributor ? "No tasks assigned" : "No tasks found.";
+                    container.innerHTML = `<div class="empty">${emptyMsg}</div>`;
+                    return;
+                }
+
+                container.innerHTML = list.map(item => `
+                    <div class="item">
+                        <div class="item-details">
+                            <h4>${item.taskCode} - ${item.title}</h4>
+                            <p>${item.description || "No description."}</p>
+                        </div>
+                        <span class="status-tag ${item.status.toLowerCase()}">${item.status}</span>
+                    </div>
+                `).join("");
+
+            } catch (error) {
+                container.innerHTML = `<div class="empty" style="color: var(--error);">Error loading tasks.</div>`;
+                showError(error.message);
+            }
+        }
+
+        // Helper to show error
+        function showError(message) {
+            const banner = document.getElementById("error-banner");
+            banner.textContent = message;
+            banner.style.display = "block";
+        }
+
+        // Logout function
+        function logout() {
+            localStorage.clear();
+            window.location.href = "login.html";
+        }
+
+        // Run functions on page load
+        loadInitiatives();
+        loadTasks();
+    </script>
+</body>
+</html>
