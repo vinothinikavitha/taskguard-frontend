@@ -380,3 +380,48 @@ tbody tr:hover td {
     width: 100%;
     margin-top: 10px;
 }
+/* Mobile-optimized scrollable horizontal navbar */
+@media screen and (max-width: 768px) {
+  .navbar-nav, .nav-container {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scroll-behavior: smooth;
+    white-space: nowrap;
+    
+    /* Remove default padding/margins that restrict full-width usage */
+    width: 100%;
+    margin: 0;
+    padding: 0.5rem 0.75rem;
+    box-sizing: border-box;
+    
+    /* Comfortable gap between items */
+    gap: 12px;
+    
+    /* Optional: subtle fade or alignment styling */
+    align-items: center;
+  }
+
+  /* Hide scrollbars for clean mobile appearance */
+  .navbar-nav::-webkit-scrollbar,
+  .nav-container::-webkit-scrollbar {
+    display: none;
+  }
+  .navbar-nav, .nav-container {
+    scrollbar-width: none;
+  }
+
+  /* Prevent individual text from breaking and ensure touch targets are large enough */
+  .nav-item, .navbar-nav a, .nav-container a {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    padding: 0.4rem 0.75rem;
+    font-size: 0.85rem; /* Slightly compact for narrow screens */
+    border-radius: 4px; /* Matches your dark dashboard UI */
+    text-decoration: none;
+  }
+}
