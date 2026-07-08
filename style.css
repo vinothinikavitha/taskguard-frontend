@@ -380,49 +380,44 @@ tbody tr:hover td {
     width: 100%;
     margin-top: 10px;
 }
-/* --- RESPONSIVE HEADER FIX --- */
-
-/* Mobile-first adjustment */
+/* --- MOBILE RESPONSIVE FIX (CLEAN, NO !IMPORTANT) --- */
 @media screen and (max-width: 768px) {
-  /* 1. Ensure the container doesn't overlap */
-  header, .navbar {
+  /* Stack the main navbar as a flexible column */
+  nav.navbar {
     display: flex;
-    flex-direction: column; /* Stacks items vertically on mobile */
+    flex-direction: column;
+    height: auto;
+    padding: 10px 15px;
+    gap: 10px;
     align-items: stretch;
-    width: 100%;
   }
 
-  /* 2. Your scrollable nav area */
-  .nav-container {
+  /* Make the inner navigation links scrollable horizontally */
+  nav.navbar .nav-links {
     display: flex;
     flex-direction: row;
     overflow-x: auto;
+    overflow-y: hidden;
     white-space: nowrap;
     width: 100%;
-    padding: 10px;
-    gap: 15px;
+    gap: 8px;
+    padding-bottom: 6px;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
   }
-  
-  .nav-container::-webkit-scrollbar { display: none; }
 
-  /* 3. Force User Info to stay below the Nav */
-  .user-info-section {
-    order: 2; /* Keeps this below the nav on mobile */
-    width: 100%;
-    text-align: center;
-    margin-top: 10px;
+  /* Hide the scrollbar across browsers cleanly */
+  nav.navbar .nav-links::-webkit-scrollbar {
+    display: none;
   }
-}
 
-/* Desktop-specific override (keeps your current layout intact) */
-@media screen and (min-width: 769px) {
-  header, .navbar {
+  /* Separate the user info/logout cleanly below the horizontal links */
+  nav.navbar .user-info {
+    width: 100%;
     display: flex;
-    flex-direction: row; /* Horizontal layout for system */
     justify-content: space-between;
     align-items: center;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    padding-top: 8px;
   }
 }
-
