@@ -5,8 +5,8 @@
 
 body {
     font-family: 'Plus Jakarta Sans', sans-serif;
-    background: #f1f5f9;
-    color: #1e293b;
+    background: #e2e8f0; /* darker background for higher contrast against white cards */
+    color: #0f172a; /* high contrast dark text */
     min-height: 100vh;
 }
 
@@ -48,14 +48,14 @@ body {
 .navbar .nav-links a.active { background: #6366f1; color: #fff; }
 
 .navbar .user-info {
-    color: #94a3b8;
+    color: #cbd5e1; /* higher contrast grey-blue text */
     font-size: 0.85rem;
     display: flex;
     align-items: center;
     gap: 12px;
 }
 
-.navbar .user-info span { color: #e2e8f0; font-weight: 600; }
+.navbar .user-info span { color: #ffffff; font-weight: 600; } /* pure white text for maximum readability */
 
 .btn-logout {
     background: #ef4444;
@@ -111,10 +111,11 @@ body {
 /* ===== Cards ===== */
 .card {
     background: #fff;
-    border: 1px solid #e2e8f0;
+    border: 1px solid #cbd5e1; /* more contrasting border line */
     border-radius: 10px;
     padding: 24px;
     margin-bottom: 20px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03); /* subtle shadow to raise cards from background */
 }
 
 /* ===== Tables ===== */
@@ -124,22 +125,26 @@ table {
     background: #fff;
     border-radius: 8px;
     overflow: hidden;
-    border: 1px solid #e2e8f0;
+    border: 1px solid #cbd5e1; /* more contrasting border line */
 }
 
 th, td {
     text-align: left;
     padding: 12px 16px;
     font-size: 0.85rem;
-    border-bottom: 1px solid #f1f5f9;
+    border-bottom: 1px solid #cbd5e1; /* more contrasting border line */
 }
 
 th {
-    background: #f8fafc;
+    background: #e2e8f0; /* contrasting header background */
     font-weight: 600;
-    color: #475569;
+    color: #0f172a; /* higher contrast dark text */
     font-size: 0.8rem;
     text-transform: uppercase;
+}
+
+tbody tr:hover td {
+    background: #f8fafc; /* highlight table rows on hover */
 }
 
 /* ===== Forms ===== */
@@ -378,15 +383,16 @@ th {
 
 .metric-card {
     background: #fff;
-    border: 1px solid #e2e8f0;
+    border: 1px solid #cbd5e1; /* more contrasting border line */
     border-radius: 10px;
     padding: 20px;
     text-align: center;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03); /* raise metrics cards */
 }
 
 .metric-card h3 {
     font-size: 0.8rem;
-    color: #64748b;
+    color: #475569; /* higher contrast gray */
     text-transform: uppercase;
     margin-bottom: 8px;
 }
