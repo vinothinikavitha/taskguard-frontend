@@ -380,7 +380,7 @@ tbody tr:hover td {
     width: 100%;
     margin-top: 10px;
 }
-/* --- MOBILE RESPONSIVE FIX (CLEAN, NO !IMPORTANT) --- */
+/* --- MOBILE RESPONSIVE FIX (CLEAN INTERNAL TABLE SCROLL) --- */
 @media screen and (max-width: 768px) {
   /* Stack the main navbar as a flexible column */
   nav.navbar {
@@ -419,5 +419,21 @@ tbody tr:hover td {
     align-items: center;
     border-top: 1px solid rgba(255, 255, 255, 0.1);
     padding-top: 8px;
+  }
+
+  /* Keep container width contained within the viewport */
+  .container {
+    max-width: 100%;
+    padding: 0 10px;
+    overflow-x: hidden;
+  }
+
+  /* Force the table itself to handle horizontal scrolling internally */
+  table {
+    display: block;
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    white-space: nowrap;
   }
 }
