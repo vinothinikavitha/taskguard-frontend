@@ -380,60 +380,49 @@ tbody tr:hover td {
     width: 100%;
     margin-top: 10px;
 }
-/* 1. Global fix to prevent horizontal page overflow */
-html, body {
-  max-width: 100%;
-  overflow-x: hidden;
-}
+/* --- RESPONSIVE HEADER FIX --- */
 
-/* 2. Make Dashboard Cards stack vertically on mobile */
+/* Mobile-first adjustment */
 @media screen and (max-width: 768px) {
-  /* Target your dashboard metric cards container */
-  .dashboard-grid, .metrics-container, .row {
+  /* 1. Ensure the container doesn't overlap */
+  header, .navbar {
     display: flex;
-    flex-direction: column;
-    width: 100%;
-    margin: 0;
-    padding: 0 10px;
-    box-sizing: border-box;
-  }
-
-  /* Make individual cards take full width */
-  .card, .metric-card, .dashboard-card {
-    width: 100% !important;
-    margin-bottom: 12px;
-  }
-
-  /* 3. Make Tables horizontally scrollable individually without breaking the page */
-  table, .table-responsive, .recent-initiatives, .recent-tasks {
-    display: block;
-    width: 100%;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    white-space: nowrap;
-  }
-
-  /* 4. Fix Navbar / Header layout for mobile */
-  .navbar, header {
-    display: flex;
-    flex-direction: column;
+    flex-direction: column; /* Stacks items vertically on mobile */
     align-items: stretch;
     width: 100%;
   }
 
-  .navbar-nav, .nav-container {
+  /* 2. Your scrollable nav area */
+  .nav-container {
     display: flex;
     flex-direction: row;
     overflow-x: auto;
     white-space: nowrap;
     width: 100%;
-    padding: 8px 12px;
-    gap: 10px;
-    scrollbar-width: none; /* Hide scrollbars */
+    padding: 10px;
+    gap: 15px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
   }
+  
+  .nav-container::-webkit-scrollbar { display: none; }
 
-  .navbar-nav::-webkit-scrollbar,
-  .nav-container::-webkit-scrollbar {
-    display: none;
+  /* 3. Force User Info to stay below the Nav */
+  .user-info-section {
+    order: 2; /* Keeps this below the nav on mobile */
+    width: 100%;
+    text-align: center;
+    margin-top: 10px;
   }
 }
+
+/* Desktop-specific override (keeps your current layout intact) */
+@media screen and (min-width: 769px) {
+  header, .navbar {
+    display: flex;
+    flex-direction: row; /* Horizontal layout for system */
+    justify-content: space-between;
+    align-items: center;
+  }
+}
+
