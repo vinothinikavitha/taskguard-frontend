@@ -380,9 +380,9 @@ tbody tr:hover td {
     width: 100%;
     margin-top: 10px;
 }
-/* --- MOBILE RESPONSIVE FIX (CLEAN INTERNAL TABLE SCROLL) --- */
+/* --- MOBILE RESPONSIVE FIX (SCROLLABLE TABLE WITHOUT HTML CHANGES) --- */
 @media screen and (max-width: 768px) {
-  /* Stack the main navbar as a flexible column */
+  /* Stack navbar as column */
   nav.navbar {
     display: flex;
     flex-direction: column;
@@ -392,7 +392,7 @@ tbody tr:hover td {
     align-items: stretch;
   }
 
-  /* Make the inner navigation links scrollable horizontally */
+  /* Make nav-links scroll horizontally */
   nav.navbar .nav-links {
     display: flex;
     flex-direction: row;
@@ -406,12 +406,11 @@ tbody tr:hover td {
     scrollbar-width: none;
   }
 
-  /* Hide the scrollbar across browsers cleanly */
   nav.navbar .nav-links::-webkit-scrollbar {
     display: none;
   }
 
-  /* Separate the user info/logout cleanly below the horizontal links */
+  /* User info styling */
   nav.navbar .user-info {
     width: 100%;
     display: flex;
@@ -421,14 +420,14 @@ tbody tr:hover td {
     padding-top: 8px;
   }
 
-  /* Keep container width contained within the viewport */
+  /* Force the container to respect screen width */
   .container {
     max-width: 100%;
     padding: 0 10px;
     overflow-x: hidden;
   }
 
-  /* Force the table itself to handle horizontal scrolling internally */
+  /* THIS IS THE FIX: Instead of a wrapper div, we apply scroll directly to the table */
   table {
     display: block;
     width: 100%;
