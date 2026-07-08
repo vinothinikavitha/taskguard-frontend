@@ -326,3 +326,57 @@ tbody tr:hover td {
 .gap-8 { gap: 8px; }
 .flex { display: flex; }
 .items-center { align-items: center; }
+/* ===== Authentication Screens (Login / Register) ===== */
+.auth-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: calc(100vh - 56px); /* Centers the card vertically below the navbar space if present */
+    padding: 20px;
+}
+
+.auth-card {
+    background: #0b253a; /* Matches your other dashboard cards */
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    padding: 32px;
+    width: 100%;
+    max-width: 450px; /* Restricts it from growing too large */
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4);
+}
+
+.auth-card h2 {
+    font-size: 1.8rem;
+    color: #ffffff;
+    margin-bottom: 6px;
+    text-align: center;
+}
+
+.auth-card .subtitle {
+    color: #94a3b8;
+    font-size: 0.9rem;
+    margin-bottom: 24px;
+    text-align: center;
+}
+
+.auth-card .link {
+    margin-top: 20px;
+    font-size: 0.85rem;
+    color: #94a3b8;
+    text-align: center;
+}
+
+.auth-card .link a {
+    color: #818cf8;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.auth-card .link a:hover {
+    text-decoration: underline;
+}
+
+.btn-block {
+    width: 100%;
+    margin-top: 10px;
+}
